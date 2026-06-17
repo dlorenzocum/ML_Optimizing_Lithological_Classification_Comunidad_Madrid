@@ -1,0 +1,30 @@
+{
+  "best_hyperparams": {
+    "activation": "elu",
+    "augmentation_factor": 1.0,
+    "augmentation_strategy": "error_focused",
+    "batch_size": 64,
+    "dropout": 0.1,
+    "heads": 2,
+    "hidden_channels": 128,
+    "learning_rate": 0.01,
+    "max_epochs": 300,
+    "max_relabeling_iterations": 5,
+    "num_layers": 3,
+    "patience": 25,
+    "relabeling_confidence_threshold": 1.3,
+    "relabeling_max_proposals": 10,
+    "weight_decay": 0.001
+  },
+  "performance": {
+    "mean_accuracy": 0.687731126944224,
+    "std_accuracy": 0.05606731237415978,
+    "mean_f1": 0.6828344978513519,
+    "mean_improvement": 0.0
+  },
+  "optimization_info": {
+    "total_time_minutes": 0.482926348845164,
+    "combinations_tested": 1,
+    "timestamp": "20250705_193918"
+  }
+}

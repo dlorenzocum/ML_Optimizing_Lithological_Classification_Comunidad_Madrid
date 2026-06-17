@@ -1,0 +1,2 @@
+mean_accuracy,std_accuracy,mean_f1,mean_improvement,mean_time,score,activation,augmentation_factor,augmentation_strategy,batch_size,dropout,heads,hidden_channels,learning_rate,max_epochs,max_relabeling_iterations,num_layers,patience,relabeling_confidence_threshold,relabeling_max_proposals,weight_decay
+0.687731126944224,0.05606731237415978,0.6828344978513519,0.0,7.450116952260335,0.687731126944224,elu,1.0,error_focused,64,0.1,2,128,0.01,300,5,3,25,1.3,10,0.001
