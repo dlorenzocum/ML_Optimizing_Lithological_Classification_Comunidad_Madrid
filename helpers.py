@@ -19,8 +19,8 @@ def guardar_grafica(fig, carpeta ,name):
     plt.close() 
 
 class DataFrameSelector(BaseEstimator, TransformerMixin):
-    """Sklearn no acepta pandas, 
-     es necesario tranformar a numpy" con esta clase"""
+    """Sklearn does not accept pandas DataFrames directly;
+     this class is used to convert them to numpy arrays."""
     
     def __init__(self, atribute_names):
         self.attibute_names = atribute_names
@@ -65,7 +65,7 @@ def matriz_confusion(modelo, x, y, label_encoder):
     return cm_normalized
     #disp = ConfusionMatrixDisplay.from_predictions(y, val_predict, normalize="true", values_format=".0%", display_labels=label_encoder.classes_)
     #ConfusionMatrixDisplay(confusion_matrix= cm, display_labels= modelo.classes_)
-    #plt.gca().tick_params(axis='both', which='both', length=0)  # Quitar los ticks
+    #plt.gca().tick_params(axis='both', which='both', length=0)  # Remove tick marks
     #plt.grid(False)
     
 def representar_CDF(datos_train_labels, datos_test_labels, index):
@@ -105,25 +105,25 @@ def representar_martriz_correlacion(corr_matrix):
 
 def representar_metales(df):
     df = df[(df["X"] > 3.6e5) & (df["X"] < 5.1e5) & (df["Y"] > 4.41e6) & (df["Y"] < 4.56e6)]
-    # Definir los metales y asignar colores
+    # Define metals and assign colours
     metals = df.columns[7:]
     cmap = plt.colormaps["tab20"]
     colors_dict = {metal: cmap(i / len(metals)) for i, metal in enumerate(metals)}
 
-    # Identificar todos los metales que aparecen en el top 3 de algún punto
+    # Identify all metals that appear in the top 3 for at least one sample
     top_metals_used = set()
     for _, row in df.iterrows():
         metal_values = row.iloc[7:].sort_values(ascending=False)
         top_metals = metal_values.iloc[:3]
         top_metals_used.update(top_metals.index.tolist())
 
-    # Límites originales
+    # Original spatial bounds
     X_MIN, X_MAX = 3.6e5, 5.1e5
     Y_MIN, Y_MAX = 4.41e6, 4.56e6
     
     df = df[(df["X"] > 3.6e5+2000) & (df["X"] < 5.1e5) & (df["Y"] > 4.41e6) & (df["Y"] < 4.56e6+5000)]
 
-    # Escalado y offset
+    # Scale factor and spatial offset
     scale_factor = 1.13
     center_x = (X_MIN + X_MAX) / 2
     center_y = (Y_MIN + Y_MAX) / 2
@@ -158,7 +158,7 @@ def representar_metales(df):
             wedgeprops={"linewidth": 0.5, "edgecolor": "black"}
         )
 
-    # Leyenda solo con los metales usados en el top 3 y "Otros"
+    # Legend showing only metals present in at least one top-3 and "Others"
     legend_patches = [
         plt.Line2D([0], [0], marker='o', color=colors_dict[metal], label=metal, linestyle='') 
         for metal in sorted(top_metals_used)
@@ -168,7 +168,7 @@ def representar_metales(df):
     )
     ax.legend(handles=legend_patches, loc='upper right', title="Metals (Top-3)", ncol=1)
 
-    # Limitar ejes y mostrar ticks (con escalado y offset)
+    # Set axis limits and display ticks (with scale and offset applied)
     plt.xlim(X_MIN+2000, X_MAX)
     plt.ylim(Y_MIN, Y_MAX+5000)
     plt.xlabel('X (UTM)')
@@ -183,14 +183,14 @@ def representar_metales_datos(x, y, yy, title, encoder):
     X_MIN, X_MAX = 3.6e5, 5.1e5
     Y_MIN, Y_MAX = 4.41e6, 4.56e6
 
-    # Factor de escala para la imagen
+    # Scale factor for the background image
     scale_factor = 1.13
 
-    # Calcular el centro
+    # Compute the map centre
     center_x = (X_MIN + X_MAX) / 2
     center_y = (Y_MIN + Y_MAX) / 2
 
-    # Calcular nuevos límites escalados
+    # Compute new scaled spatial bounds
     width = (X_MAX - X_MIN) * scale_factor
     height = (Y_MAX - Y_MIN) * scale_factor
 
@@ -207,28 +207,28 @@ def representar_metales_datos(x, y, yy, title, encoder):
     ax.imshow(bg_img, extent=[new_x_min, new_x_max, new_y_min, new_y_max], aspect='auto', alpha=0.5)
     scatter = plt.scatter(x, y, c=yy, cmap='tab10', alpha=0.7, s=20)
     
-    # Obtener los valores únicos de yy y crear leyenda con nombres de litologías
+    # Get unique values of yy and build a legend with lithology names
     unique_values = np.unique(yy)
     cmap = plt.cm.get_cmap('tab10')
-    
-    # Crear elementos de leyenda con nombres de litologías
+
+    # Build legend elements with lithology names
     legend_elements = []
     for val in unique_values:
-        # Obtener el color correspondiente
+        # Retrieve the corresponding colour
         if len(unique_values) > 1:
             color = cmap(val / (len(unique_values) - 1))
         else:
             color = cmap(0)
-        
-        # Obtener el nombre de la litología usando el encoder
+
+        # Retrieve the lithology name using the encoder
         litologia_name = encoder.inverse_transform([int(val)])[0]
-        
-        # Crear elemento de leyenda como punto
-        legend_elements.append(plt.Line2D([0], [0], marker='o', color='w', 
-                                        markerfacecolor=color, markersize=10, 
+
+        # Create legend element as a marker point
+        legend_elements.append(plt.Line2D([0], [0], marker='o', color='w',
+                                        markerfacecolor=color, markersize=10,
                                         label=litologia_name, alpha=0.7))
-    
-    # Añadir la leyenda
+
+    # Add the legend
     ax.legend(handles=legend_elements, loc='upper right')
     
     plt.xlim(X_MIN+2000, X_MAX)
@@ -239,15 +239,15 @@ def representar_metales_datos(x, y, yy, title, encoder):
 
     guardar_grafica(fig, 'figuras_paper', title)
 def calculate_roc_auc(model, x_train, y_train_binarized, x_test, y_test_binarized):
-    # Entrenar el modelo con OVR
+    # Train the model with OVR (One-vs-Rest)
     n_classes = y_train_binarized.shape[1]
     ovr_model = OneVsRestClassifier(model)
     ovr_model.fit(x_train, y_train_binarized)
     
-    # Obtener las predicciones de probabilidad
+    # Obtain probability predictions
     y_score = ovr_model.predict_proba(x_test)
-    
-    # Calcular ROC y AUC para cada clase
+
+    # Compute ROC and AUC for each class
     fpr = dict()
     tpr = dict()
     roc_auc = dict()
@@ -258,7 +258,7 @@ def calculate_roc_auc(model, x_train, y_train_binarized, x_test, y_test_binarize
     return fpr, tpr, roc_auc
 
 def plot_roc_auc(model, fpr, tpr, roc_auc, n_classes):
-    # Plotear todas las curvas ROC
+    # Plot all ROC curves
     ncol = len(fpr) 
     nrow = len(fpr)
     figure, ax = plt.subplots(ncol= ncol, nrow = nrow, figsize=(15, 15))
@@ -278,18 +278,18 @@ def plot_roc_auc(model, fpr, tpr, roc_auc, n_classes):
     plt.show()
 
 def optimizar_grid(model, x, y, param_grid):
-   
-    # Configurar GridSearchCV
-    grid_search = GridSearchCV(estimator=model,  
-                               param_grid=param_grid, 
-                               cv=5, 
-                               scoring='f1_weighted', 
+
+    # Configure GridSearchCV
+    grid_search = GridSearchCV(estimator=model,
+                               param_grid=param_grid,
+                               cv=5,
+                               scoring='f1_weighted',
                                verbose=5)
 
-    # Ajustar GridSearchCV
+    # Fit GridSearchCV
     grid_search.fit(x, y)
 
-    # Obtener los mejores hiperparámetros
+    # Retrieve the best hyperparameters
     best_params = grid_search.best_params_
     print("Best hyperparameters:", grid_search.best_params_)
     print("Best score:", grid_search.best_score_)
@@ -297,19 +297,18 @@ def optimizar_grid(model, x, y, param_grid):
     return best_params
 
 def optimizar_rand(model, x, y, param_grid):
-   
-    # Configurar GridSearchCV
-    grid_search = RandomizedSearchCV(estimator=model, 
-                                     param_distributions=param_grid, 
-                                     cv=5, 
-                                     scoring='f1_weighted', 
-                                     verbose=2)  
 
+    # Configure RandomizedSearchCV
+    grid_search = RandomizedSearchCV(estimator=model,
+                                     param_distributions=param_grid,
+                                     cv=5,
+                                     scoring='f1_weighted',
+                                     verbose=2)
 
-    # Ajustar GridSearchCV
+    # Fit RandomizedSearchCV
     grid_search.fit(x, y)
 
-    # Obtener los mejores hiperparámetros
+    # Retrieve the best hyperparameters
     best_params = grid_search.best_params_
     print("Best hyperparameters:", grid_search.best_params_)
     print("Best score:", grid_search.best_score_)
@@ -326,13 +325,13 @@ def representar_matrices(ncol, nrow, matrices_confusion, cmap='Blues', vmin=0, v
             disp.plot(ax=ax[i], cmap=cmap, values_format='.2f', colorbar=False)
             
             im = ax[i].imshow(cm_display, interpolation='nearest', cmap=cmap, vmin=vmin, vmax=vmax)
-            ax[i].set_title(f'Matriz de Confusión: {name}', fontsize=14)
+            ax[i].set_title(f'Confusion Matrix: {name}', fontsize=14)
             ax[i].tick_params(axis='both', which='major', labelsize=12)
             plt.colorbar(im, ax=ax[i])
-            
-            # Ajustar el tamaño de los números
+
+            # Adjust the font size of the cell values
             for text in ax[i].texts:
-                text.set_fontsize(14)  # Cambia el tamaño según sea necesario
+                text.set_fontsize(14)  # Adjust as needed
 
             ax[i].grid(False)
     plt.tight_layout()
